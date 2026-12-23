@@ -1,0 +1,31 @@
+{
+  "name": "pi-gtm",
+  "version": "0.1.0",
+  "description": "Meta Ads workflows, Cua Driver setup, loop protection and reusable procedures for Pi.",
+  "type": "module",
+  "license": "MIT",
+  "keywords": ["pi-package"],
+  "engines": {
+    "node": ">=22.19.0"
+  },
+  "pi": {
+    "extensions": [
+      "./extensions/cua-driver/index.ts",
+      "./extensions/meta-ads/index.ts",
+      "./extensions/loop-guard/index.ts",
+      "./extensions/experience/index.ts"
+    ],
+    "skills": ["./skills/cua-driver", "./skills/meta-ads"]
+  },
+  "files": ["extensions", "skills", "docs"],
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "dependencies": {
+    "@earendil-works/pi-codemode": "1.10.0",
+    "proper-lockfile": "4.1.2"
+  }
+}
