@@ -1,5 +1,6 @@
 // Carry verified progress across Pi session boundaries and disclose reusable procedures on demand.
 import type { ExtensionAPI, ExtensionContext } from "@earendil-works/pi-coding-agent";
+import { packageSkill } from "../shared/skills.ts";
 import { ExperienceLibrary, type Procedure } from "./library.ts";
 import { EXPERIENCE_TOOL, failedTool, latestNote, type Note, recentRun, START, savedSegment } from "./run.ts";
 import { ADVISORY, describe, experienceTool, summary } from "./tool.ts";
@@ -11,6 +12,7 @@ export default function experienceExtension(pi: ExtensionAPI) {
 	let recovered: string | undefined;
 	let userRun = false;
 	let warned = false;
+	let hasPortableSkill = false;
 
 	pi.registerFlag("no-experience", { type: "boolean", description: "Disable experience capture and recall" });
 	pi.registerFlag("experience-scope", {
@@ -25,13 +27,19 @@ export default function experienceExtension(pi: ExtensionAPI) {
 		recovered = undefined;
 		userRun = false;
 		warned = false;
+		hasPortableSkill = Boolean(packageSkill(pi, "gtm"));
 		if (pi.getFlag("no-experience")) return;
 		const scope = pi.getFlag("experience-scope");
 		if (scope !== undefined && (typeof scope !== "string" || !scope.trim() || /[\p{Cc}\p{Cf}]/u.test(scope))) {
 			return ctx.ui.notify("Experience disabled. Supply a nonempty, single-line scope.", "warning");
 		}
 		const label = scope?.trim() ?? "";
-		library = new ExperienceLibrary(ctx, label);
+		try {
+			library = new ExperienceLibrary(ctx, label);
+		} catch (error) {
+			ctx.ui.notify(`Experience disabled. ${error instanceof Error ? error.message : "Check the client scope."}`, "warning");
+			return;
+		}
 		pi.registerTool(experienceTool(pi, library));
 	});
 
@@ -54,6 +62,13 @@ export default function experienceExtension(pi: ExtensionAPI) {
 	});
 
 	pi.on("before_agent_start", async (event, ctx) => {
+		if (hasPortableSkill && !library?.persistent) {
+			event.systemPromptOptions.sections.gtm_storage =
+				"Persistent experience is disabled for this session. Keep GTM progress in this conversation. Do not use the GTM CLI to read or write private state.";
+		} else if (hasPortableSkill && library?.shared) {
+			event.systemPromptOptions.sections.gtm_storage =
+				"The native experience tool shares this client's portable methods. Prefer it for procedures. Use the gtm skill for cross-agent task checkpoints. Never save the same result twice.";
+		}
 		if (!library || !pi.getActiveTools().includes(EXPERIENCE_TOOL)) return;
 		userRun = event.messageType === "user";
 		if (event.messageType !== "user") {
@@ -67,7 +82,7 @@ export default function experienceExtension(pi: ExtensionAPI) {
 			restore = false;
 		}
 
-		// Reuse the same local ranking as tool discovery. Keep procedure bodies out of the prompt.
+		// Use shared local ranking. Keep procedure bodies out of the prompt.
 		const query = event.prompt
 			.slice(0, 1000)
 			.replace(/\b(can|do|me|my|please|we|you)\b/gi, " ")
@@ -164,7 +179,7 @@ export default function experienceExtension(pi: ExtensionAPI) {
 			const lines = [
 				workingMemory(ctx, library),
 				outcome && formatNote(outcome),
-				`${methods.length} procedures · ${library.persistent ? "workspace library" : "in memory only"} · ${library.label || "default scope"}`,
+				`${methods.length} procedures · ${library.shared ? "shared GTM library" : library.persistent ? "workspace library" : "in memory only"} · ${library.label || "default scope"}`,
 				...methods.slice(0, 8).map(summary),
 				"/experience save · load <id or words> · show <id> · search <query> · forget <id>",
 			];

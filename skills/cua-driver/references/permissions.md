@@ -8,12 +8,12 @@ Start with `cua-driver permissions status --json`. Through a connected server, i
 
 If the app does not answer, check `cua-driver status` and use `cua-driver diagnose` to distinguish an inactive daemon or wrong app copy from a denied grant. A caller-attributed result can describe a terminal or IDE. Verify the intended CuaDriver app before advising a change.
 
-For full setup, use `cua-driver permissions grant` if the installed app needs starting or a grant is missing. Explain any missing switch and warn that the assistant can perform a local test capture. Let the user hide sensitive windows first. Run the command for the selected installation only when that scope is authorized. For accessibility-only work, keep Screen Recording optional and direct the user to the relevant switch manually.
+For full setup, use `cua-driver permissions grant` if the installed app needs starting or a grant is missing. Explain any missing switch and warn that the command performs a local capture probe. Let the user hide sensitive windows first. Run it for the selected installation only when that scope is authorized. For accessibility-only work, keep Screen Recording optional and direct the user to the relevant switch manually.
 
 Guide the user to **System Settings → Privacy & Security → Accessibility** or **Screen & System Audio Recording**. They must enable **CuaDriver** in the relevant list and accept a relaunch if offered. Never operate the consent dialog. Wait for confirmation, then rerun the read-only check. If a grant still looks stale, report the app identity and the remaining discrepancy. Avoid resets or repeated prompts.
 
 ## Windows and Linux
 
-Check that Pi runs in the user's active desktop session. On Linux verify the display and accessibility bus (X11 or XWayland and AT-SPI). Windows elevated or secure surfaces may be inaccessible. Use the driver's diagnostics when needed and interpret warnings. Neither platform needs macOS grants. Stdio MCP can own its runtime on these systems, so a missing standalone daemon alone does not imply failure.
+Check that the driver runs in the user's active desktop session. On Linux verify the display and accessibility bus (X11 or XWayland and AT-SPI). Windows elevated or secure surfaces may be inaccessible. Use the driver's diagnostics when needed and interpret warnings. Neither platform needs macOS grants. Stdio MCP can own its runtime on these systems, so a missing standalone daemon alone does not imply failure.
 
 For connection work continue with `references/mcp.md`. See [Cua's troubleshooting guide](https://cua.ai/docs/cua-driver/guides/troubleshoot) for unresolved platform errors.

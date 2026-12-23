@@ -4,11 +4,11 @@ Identify the task and missing facts first. For any live read, draft or account c
 
 ## Discover capabilities in this session
 
-Prefer an approved Marketing API integration or MCP server (read-only tools for inspection; write-capable tools only when populating authorized drafts or applying explicitly confirmed changes). Check the declared tools and their schemas. Pi may append a snapshot of its discovery tools when you read this guide. A tool name, a connected server and permission to access a particular ad account are three separate facts.
+Prefer an approved Marketing API integration or MCP server. Use read-only tools for inspection. Reserve write capabilities for authorized drafts or explicitly confirmed changes. A tool name, a connected server and permission to access a particular ad account are three separate facts.
 
-- With `tool_search`, search for the specific capability, such as Meta ad account details, campaign insights or draft creation. Inspect the matching tools once loaded.
-- In `codemode`, find candidates with `searchTools()` and inspect their signatures with `api()`. A namespace lookup can wait for a connecting server.
-- Verify the chosen operation, fields, units and scope before calling it. When creating draft campaigns, ad sets or ads, explicitly set `status: "PAUSED"` (or draft mode) so nothing goes live accidentally. Do not infer an endpoint, token, server name or tool from this guide. Never search local configuration or shell history for credentials.
+- Inspect the available tools or search the session's catalog for the specific operation, such as campaign insights. Session details appended to this guide can indicate what is discoverable or still connecting. Check the current tool definition before relying on it.
+- Verify the operation, required parameters, accepted fields, units, scope and side effects. When creating draft campaigns, ad sets or ads, explicitly set `status: "PAUSED"` or a documented draft mode. If you cannot ensure an unpublished or paused state, stop at a proposal.
+- Do not infer an endpoint, token, server name or tool from this guide. Never search local configuration or shell history for credentials.
 
 ## Establish scope
 
@@ -18,13 +18,17 @@ Use the smallest authorized read that identifies the account. Check the returned
 
 For a draft, confirm the intended parent campaign and ad set, identity, creative, destination and tracking. Reuse the operator's choices. If they asked for review, stop once the draft is saved and verified. Give them its ID or link, status and any unresolved fields. Distinguish a saved draft from a paused object created in the account.
 
-Before a live change, show the account, object, current and proposed settings, budget owner, currency, daily or lifetime amount and schedule as applicable. Confirm the exact change. A request to continue work or a loop guard prompt grants no additional authority. Respect a refusal across all tools.
+Before a live change, show the account, object, current and proposed settings, budget owner, spend impact, currency, daily or lifetime amount and schedule as applicable. Obtain explicit confirmation of the exact change, asking directly if needed. A request to continue, a saved procedure or permission to run a tool grants no additional authority. If the target or terms change, confirm again. Respect a refusal across all tools.
 
-Inspect each MCP result in codemode, including `isError`. A script can finish after a nested call failed. Read back the affected object and compare the account, ID, status and changed fields with the request. After a timeout, interruption or partial failure, reconcile what actually changed before another write. If uncertain, report the last verified state and ask for help. Never repeat an unverified creation or publication.
+If the operator enabled shared handoffs, use the `gtm` skill to checkpoint the pending action before issuing a change. Resolve it after independent verification. A conflicting checkpoint means another operator may be working on the task. Reconcile it before acting.
+
+Inspect each result for errors (including MCP `isError` when present), missing data and partial failures before using the payload. A script or batch can finish after a nested call failed. Verify with a separate read of the affected object. Compare the account, ID, status and changed fields with the request.
+
+After a timeout, interruption or handoff, resolve any pending change by reading its current state before another write. If uncertain, report the last verified state and ask for help. Never repeat an unverified creation or publication.
 
 ## If blocked
 
-- If Pi's built-in `/mcp` is available, guide the user to inspect the relevant server, reconnect or sign in there as appropriate. Let them complete login, consent or MFA privately. Recheck access with a read after they return.
-- If the integration is absent, disabled or lacks the needed capability, identify the missing capability for the administrator (or fall back to `references/desktop.md` when the operator authorizes Ads Manager UI). Use `/reload` after external setup. Never ask the marketer for an app ID, token, callback URL or secret.
-- On a rate limit or outage, honor the retry window or use a dated export. Do not switch accounts or bypass permissions. Explain which part of the work can still proceed.
-- When API or MCP cannot perform the task, for evidence exclusive to the interface, or when the operator asks to work in Ads Manager UI, see `references/desktop.md`. Missing authorization is never a reason to use the desktop.
+- For a disconnected integration, point the user to the relevant connection controls when available. Let them complete login, consent or MFA privately. Rediscover the capability and recheck access with a minimal read after they return.
+- If the integration is absent, disabled or lacks the needed operation, identify what the administrator needs to enable. Never ask the marketer for an app ID, token, callback URL or secret. Offer a dated export or continue with the evidence at hand.
+- When a read stalls, wait only for a specific change with a time limit. Honor any retry window. If the same read returns the same error or no progress, stop and explain the blocker. Never switch accounts or routes to bypass a restriction.
+- For an unsupported operation or a request to use Ads Manager UI, see `references/desktop.md`. Missing authorization is never a reason to use the desktop.

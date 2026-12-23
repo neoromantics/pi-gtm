@@ -57,6 +57,7 @@ export default function cuaDriverExtension(pi: ExtensionAPI) {
 			const guide = stripFrontmatter(readFileSync(join(skillDir, "SKILL.md"), "utf8")).trim();
 			run.systemPromptOptions.sections.cua_driver_startup = [
 				"Interactive startup. Follow this guide, then continue with the user's opening request.",
+				"Use the session MCP connection for Cua Driver operations. If unavailable, explain the blocker. Shell driver calls cannot provide the same approval checks here.",
 				`Resolve references relative to ${skillDir}.`,
 				guide,
 			].join("\n\n");

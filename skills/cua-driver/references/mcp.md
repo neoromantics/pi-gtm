@@ -1,19 +1,25 @@
-# Connect Cua Driver to Pi
+# Connect Cua Driver
 
-Pi owns the MCP transport. Cua's `mcp-config --client pi` preset uses CLI calls. Skip that preset, `cua-driver connect` and `skills install`. Do not run a blocking `cua-driver mcp` process in the shell.
+Look for an existing tool connection to the intended desktop first. Preserve its name, scope and policy. If a setup is disabled, denied or restricted, respect that choice across all routes. A status request authorizes inspection only.
 
-## Use the current session
+## Session MCP
 
-1. Look for a configured Cua Driver namespace, normally `mcp__cua_driver`. Check direct tools, `tool_search` or `codemode` as available. A namespace lookup such as `return await api("mcp__cua_driver")` in codemode waits for a pending server. Reuse an existing connection. If disabled or failing, preserve that choice and use `/mcp` to inspect its source and advise on reconnecting.
-2. If setup was requested and no connection exists, call `cua_driver_connect` with `executable` set to the verified absolute CLI path from `references/install.md`. The tool accepts Pi's PATH or a standard install location. Pi manages the stdio process for this session. No restart or file edit is needed. A saved server with the same normalized name takes precedence.
-3. Verify through Pi after registration. Discover the actual tools using the namespace or `tool_search`. If available, call `get_guide` with no topic to list topics without touching the desktop. Alternatively use a non-prompting `check_permissions` call if its schema permits. Distinguish tools discovered, a successful MCP response and permission to use the target app. Report partial success accurately.
+1. Use the session's tool discovery to find Cua Driver operations and inspect their schemas. Allow a pending server to finish connecting. Avoid dumping unrelated configuration or secrets.
+2. If setup is authorized and no server exists, use a session-only connector when available. For `cua_driver_connect`, pass the verified absolute driver path as `executable`. A saved server may take precedence. For a generic stdio connector use the verified path as the command and `["mcp"]` as the arguments. Let the connector manage the process.
+3. Discover the actual tools again. Verify a response through the client with `get_guide` for the overview or a non-prompting `check_permissions` when supported. Check for tool errors before reading the payload. Registration or a listing alone leaves tool execution unverified.
 
-If the connector is unavailable, check whether Pi's built-in MCP support or tools are disabled, replaced or restricted. Do not work around those settings. If discovery stalls, report the specific blocker and direct the user to the relevant server in `/mcp` when available. Avoid dumping configuration, secrets or unrelated server details. Never use a desktop action to verify transport.
+## Shell access
 
-For a desktop task after resuming a Pi session, locate the authorized window again. Treat driver sessions, process IDs, window IDs and element tokens in earlier messages as stale until checked. In codemode, inspect each MCP result for `isError` before reading structured data or images. If a call fails, use its error text to diagnose the cause before continuing.
+When session MCP is unavailable and local calls are permitted, the [driver CLI](https://cua.ai/docs/cua-driver/reference/cli/serve-and-configure) can call tools directly. Use the verified driver path from `references/install.md`. If the user explicitly requires MCP, report any remaining connection issue separately.
 
-## Only if the user wants a persistent server
+Shell calls may lack the host's per-action approval prompts. Preserve task-specific confirmation requirements and stop if a required control cannot be applied. Never switch transports to retry a refused action.
 
-A saved enabled server connects at future startups. Confirm the requested scope and preserve existing entries. Pi's `mcp add` can replace a matching name. Use the same Pi installation and agent directory as this session. For a new personal entry use `pi mcp add cua-driver -- "$driver" mcp` with the verified absolute path in `$driver`. Use `--local` only for an explicitly requested trusted project. Ask the user to run `/reload` after an external change, then verify the effective connection as above.
+- Inspect capabilities with `cua-driver list-tools` and `cua-driver describe <tool-name>`. Use the installed version's schema.
+- Check `cua-driver status`. Shell calls require a running daemon. On macOS follow `references/permissions.md` for the installed app. On Linux or Windows, if authorized and no daemon exists, use `cua-driver serve` in a managed background session on the intended desktop. Keep existing permission settings. Avoid enabling autostart. Stop only a process you started for this task when finished.
+- Invoke `cua-driver call <tool-name>` with a JSON object as one argument or via standard input. Use safe argument passing for dynamic values. For a non-desktop check when supported, use `cua-driver call --text get_guide '{"topic":"overview"}'`. Check the process exit status and returned content. A successful CLI call verifies only this route.
 
-See [Pi MCP servers](https://docs.pi.dev/latest/mcp) and [Cua client integration](https://cua.ai/docs/cua-driver/guides/connect-your-agent).
+## Persistent MCP only on request
+
+Confirm the requested scope. Use the host's documented server registration mechanism with the same stdio command and argument as above. Preserve unrelated entries and resolve conflicts before replacing a server. Avoid global auto-configuration and duplicate skill installs. Reload only as required, then verify through the intended client. If blocked, report the missing capability or manual step.
+
+See [Cua's integration guide](https://cua.ai/docs/cua-driver/guides/connect-your-agent).

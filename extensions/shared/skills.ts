@@ -6,7 +6,7 @@ import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 const skills = fileURLToPath(new URL("../../skills/", import.meta.url));
 
-export function packageSkill(pi: ExtensionAPI, name: "cua-driver" | "meta-ads"): string | undefined {
+export function packageSkill(pi: ExtensionAPI, name: "cua-driver" | "meta-ads" | "gtm"): string | undefined {
 	const skill = pi.getCommands().find((entry) => entry.source === "skill" && entry.name === `skill:${name}`);
 	if (!skill) return undefined;
 	const file = join(skills, name, "SKILL.md");

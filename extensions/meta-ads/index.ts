@@ -7,6 +7,7 @@ import {
 	isReadToolResult,
 } from "@earendil-works/pi-coding-agent";
 import { Text } from "@earendil-works/pi-tui";
+import { startingMenuLines, startingPoints } from "../../skills/gtm/scripts/menu.mjs";
 import { packageSkill, sameFile } from "../shared/skills.ts";
 import { MetaAdsGuard } from "./approval.ts";
 
@@ -15,21 +16,6 @@ const START_ENTRY_TYPE = "meta-ads-start";
 interface StartMenuEntryData {
 	lines: readonly string[];
 }
-
-// The start entry isn't part of the LLM conversation. Give the model the same choices so a number alone works.
-const startingPoints = [
-	"1. Audit a Meta Ads account and prioritize opportunities",
-	"2. Find out why acquisition costs or lead quality changed",
-	"3. Check conversion tracking and attribution",
-	"4. Turn a customer need into ad hooks and a creative brief",
-	"5. Plan the next experiment or review a completed test",
-];
-
-const startingMenuLines = [
-	"What GTM work should we tackle?",
-	...startingPoints,
-	"Pick a number or describe your goal.",
-];
 
 export default function metaAdsExtension(pi: ExtensionAPI) {
 	let accessGuide: string | undefined;
@@ -92,6 +78,7 @@ export default function metaAdsExtension(pi: ExtensionAPI) {
 			.getBranch()
 			.some((entry) => entry.type === "custom" && entry.customType === START_ENTRY_TYPE);
 
+		// The UI entry stays out of the conversation. Give the model the same choices for numeric replies.
 		event.systemPromptOptions.sections.meta_ads_welcome = (
 			hasStartMenu
 				? [

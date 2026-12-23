@@ -12,6 +12,6 @@ Find the decision that would change the next allocation of effort or budget. Use
 
 ## Leave a usable handoff
 
-Give the operator the priority finding, supporting figures, strongest alternative explanation and next action with a review condition. If interrupted, leave a short note in the conversation with scope, evidence dates, open question and where to resume. Pi's `/name` and `/resume` can help the operator return to a client. Suggest `/new` for another client.
+Give the operator the priority finding, supporting figures, strongest alternative explanation and next action with a review condition. If interrupted, summarize the scope, dated evidence, open question, any unverified change and where to resume. When the `gtm` skill is available and saving is authorized, use it to keep progress within this client's scope. Otherwise leave the handoff in the conversation. Start a separate conversation for a different client.
 
-On return, recheck time-sensitive evidence and access. If the operator corrects a target, attribution setting or account, revisit conclusions that depended on it. Discard evidence from the wrong account.
+On return, recheck time-sensitive evidence and access. Resolve unverified changes with a fresh read before considering a write. A handoff conveys no permission to act. If the operator corrects a target, attribution setting or account, revisit conclusions that depended on it. Discard evidence from the wrong account.

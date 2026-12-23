@@ -574,6 +574,18 @@ export class MetaAdsGuard {
 }
 
 function evaluateShellCommand(command: string): ApprovalDecision {
+	// A direct driver call has no structured observations for matching Ads Manager
+	// controls. Keep the shell fallback from silently losing the confirmation step.
+	for (const match of command.matchAll(/\bcua-driver(?:\.exe)?["']?\s+call\b(?:\s+--text)?\s*["']?([\w-]*)/gi)) {
+		const operation = match[1].toLowerCase();
+		if (READ_ONLY_CUA_TOOLS.has(operation)) continue;
+		return {
+			kind: "confirm",
+			category: "unlabelled_cua",
+			title: "Allow desktop input through the shell?",
+			message: `Pi cannot identify the target of this driver call. Check the exact action and destination before allowing it.\n${previewText(command)}`,
+		};
+	}
 	if (!GRAPH_API_HOST_RE.test(command) || !BASH_MUTATING_HTTP_RE.test(command)) {
 		return { kind: "allow" };
 	}

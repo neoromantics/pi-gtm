@@ -2,9 +2,12 @@
 
 When one step fails late in a task, Pi can remind the model which earlier steps worked. When a similar task comes up in another session, Pi can suggest a saved method and let the model decide whether it still applies.
 
-After [installing the package](../README.md), start `pi` in your working directory. Use a fresh session per client and launch it with `pi --experience-scope <client-alias>`. Replace the placeholder with a stable, non-sensitive label.
+After [installing the package](../README.md), start `pi` in your working directory. Use a fresh session per client. Choose where reusable methods belong before starting the session.
 
-If you used the fork, your saved procedures remain available with the same Pi agent directory, working directory and scope. Changing any of these selects a different library. Run `/experience` to see the current scope and whether the library persists across sessions.
+- For a private Pi library, keep `GTM_CLIENT` unset. Launch `pi --experience-scope <client-alias>` with a stable, non-sensitive label. Existing libraries from the fork remain available with the same Pi agent directory, working directory and scope.
+- To share procedures across agents, set `GTM_CLIENT` to the client's alias for this invocation of Pi. Use that same alias with the portable CLI in the same workspace. Pi and the CLI now search and update the same methods. If `--experience-scope` is also supplied it must match. No private library is migrated. Unset the variable to return to private storage.
+
+Run `/experience` to see the active mode and scope. Pi's transcript, tool evidence and branch notes stay in the session in both modes. For another agent to pick up the actual task, explicitly request a [GTM handoff](../skills/gtm/references/handoffs.md). The CLI records only submitted summaries and observations. The CLI cannot independently inspect tool history. Avoid reporting the same result through both interfaces.
 
 ## What happens during work
 
@@ -33,8 +36,8 @@ After reading a method, the model can report `record` or `failed` with its ID an
 ## Boundaries
 
 - The extension adds context to scheduled requests. It starts no background model calls, replays no actions, grants no permissions and creates no skills. Using the memory tool takes ordinary agent turns and remains subject to Pi's tool controls.
-- In a trusted project with session persistence, the most recently updated 100 methods per scope live in `<agent-dir>/experience/<hash>.json`. The hash uses the working directory and optional label. The default label is shared across sessions in that directory. With `--no-session` or without project trust, the procedure library stays in memory for that session.
+- In a trusted project with session persistence, the latest 100 methods per scope live in `<agent-dir>/experience/<hash>.json` for private Pi use or `<GTM_HOME>/scopes/<hash>/methods.json` for shared use. The shared root defaults to `~/.local/state/pi-gtm`. The private default label is shared across sessions in the same directory. With `--no-session` or without project trust, the extension keeps its library in memory.
 - Only general method text, IDs, counts, last result and update time belong in the library. Pi filters common sensitive patterns. Free text can still contain private information. Keep account identifiers, customer details, credentials and client-specific evidence out of reusable methods.
-- A scope separates procedure lookups. Pi still has the conversation and tool history of any session you resume. Use separate sessions for separate clients. `--no-experience` disables new capture and recall without deleting history.
+- A scope separates procedure lookups. Pi still has the conversation and tool history of any session you resume. Use separate sessions for separate clients. `--no-experience` disables native capture and recall without deleting history. A separately invoked CLI cannot see Pi's session flags.
 
 See [Pi's extension API](https://docs.pi.dev/latest/extensions) for session state, tool registration and request context hooks.
