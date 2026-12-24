@@ -2,7 +2,7 @@
 
 Stock Pi 1.10.0 loads the same skills and four extensions via the [Pi package manifest](../package.json). Pi supplies the host libraries. No build or separate npm install is needed. See [Pi package discovery](https://docs.pi.dev/latest/packages).
 
-Use a checkout of `codex/pi` that will stay at a stable path. Load the package once from your intended workspace. Substitute the absolute path to the repository root.
+Use a checkout of `pi` that will stay at a stable path. Load the package once from your intended workspace. Substitute the absolute path to the repository root.
 
 ```sh
 pi -e /absolute/path/to/pi-gtm

@@ -62,8 +62,8 @@ The local command handles state only. It rejects stale and unchanged checkpoints
 
 ## Choosing a branch
 
-Use `main` for the portable skills, CLI and reversible installer. Use `codex/pi` for the same toolkit with the native Pi menu, Cua Driver connection, Loop Guard, approval prompts and Experience extension.
+Use `main` for the portable skills, CLI and reversible installer. Use `pi` for the same toolkit with the native Pi menu, Cua Driver connection, Loop Guard, approval prompts and Experience extension.
 
-If an existing Pi installation points at this checkout, keep that checkout on `codex/pi` or point Pi at a separate worktree of that branch. Switching its directory to `main` removes the native extensions on reload. The package name, memory locations and installer receipts stay the same. Remove a managed installation from its original path before relocating it.
+If an existing Pi installation points at this checkout, keep that checkout on `pi` or point Pi at a separate worktree of that branch. Switching its directory to `main` removes the native extensions on reload. The package name, memory locations and installer receipts stay the same. Remove a managed installation from its original path before relocating it.
 
-Develop shared behavior on `main` and merge it into `codex/pi`. Keep host-specific changes on the Pi branch.
+Develop shared behavior on `main` and merge it into `pi`. Keep host-specific changes on the Pi branch.
