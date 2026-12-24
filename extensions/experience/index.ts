@@ -17,7 +17,7 @@ export default function experienceExtension(pi: ExtensionAPI) {
 	pi.registerFlag("no-experience", { type: "boolean", description: "Disable experience capture and recall" });
 	pi.registerFlag("experience-scope", {
 		type: "string",
-		description: "Separate procedure library within this workspace",
+		description: "Keep a named private procedure library across sessions in this workspace",
 	});
 
 	pi.on("session_start", (_event, ctx) => {
@@ -35,7 +35,7 @@ export default function experienceExtension(pi: ExtensionAPI) {
 		}
 		const label = scope?.trim() ?? "";
 		try {
-			library = new ExperienceLibrary(ctx, label);
+			library = new ExperienceLibrary(pi, ctx, label);
 		} catch (error) {
 			ctx.ui.notify(`Experience disabled. ${error instanceof Error ? error.message : "Check the client scope."}`, "warning");
 			return;
@@ -43,7 +43,8 @@ export default function experienceExtension(pi: ExtensionAPI) {
 		pi.registerTool(experienceTool(pi, library));
 	});
 
-	pi.on("session_tree", () => {
+	pi.on("session_tree", (_event, ctx) => {
+		library?.restoreBranch(ctx);
 		restore = true;
 		reminded = false;
 		recovered = undefined;
@@ -62,7 +63,10 @@ export default function experienceExtension(pi: ExtensionAPI) {
 	});
 
 	pi.on("before_agent_start", async (event, ctx) => {
-		if (hasPortableSkill && !library?.persistent) {
+		if (hasPortableSkill && library?.sessionOnly) {
+			event.systemPromptOptions.sections.gtm_storage =
+				"Use the native experience tool for methods in this Pi session. Keep progress here unless the user explicitly requests shared client state or a handoff.";
+		} else if (hasPortableSkill && !library?.persistent) {
 			event.systemPromptOptions.sections.gtm_storage =
 				"Persistent experience is disabled for this session. Keep GTM progress in this conversation. Do not use the GTM CLI to read or write private state.";
 		} else if (hasPortableSkill && library?.shared) {
@@ -179,7 +183,8 @@ export default function experienceExtension(pi: ExtensionAPI) {
 			const lines = [
 				workingMemory(ctx, library),
 				outcome && formatNote(outcome),
-				`${methods.length} procedures · ${library.shared ? "shared GTM library" : library.persistent ? "workspace library" : "in memory only"} · ${library.label || "default scope"}`,
+				`${methods.length} procedures · ${library.location} · ${library.label || "default scope"}`,
+				library.sessionOnly && "For a library across sessions, start Pi with --experience-scope <alias>.",
 				...methods.slice(0, 8).map(summary),
 				"/experience save · load <id or words> · show <id> · search <query> · forget <id>",
 			];
@@ -198,7 +203,7 @@ function saveLastRun(pi: ExtensionAPI, ctx: ExtensionContext, library: Experienc
 	}
 	pi.sendUserMessage(
 		[
-			"Save the part of the previous run that worked as a reusable experience.",
+			`Save the part of the previous run that worked as a reusable experience (${library.location}).`,
 			'Call the experience tool alone with action "record", previous true, evidence of the observed result, and a general procedure.',
 			"Describe the method, when it applies, why it works and how to verify it. Leave out identifiers, URLs, paths, coordinates and client details.",
 			"If nothing was verified to work, say so and save nothing. Run no other tools first.",

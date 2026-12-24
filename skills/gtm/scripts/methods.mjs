@@ -89,6 +89,35 @@ export class MethodLibrary {
 		return this.#file !== undefined;
 	}
 
+	/**
+	 * Replay a host session in order, preserving forgets and evictions. Validate each change
+	 * before it can displace a valid record. Return the number of ignored changes.
+	 * @param {Iterable<{id: string, item: Procedure | null}>} changes
+	 */
+	restoreLocal(changes) {
+		if (this.persistent) throw new Error("Cannot replace a file-backed library with session data.");
+		const items = new Map();
+		let skipped = 0;
+		for (const { id, item } of changes) {
+			if (item === null && typeof id === "string") {
+				items.delete(id);
+				continue;
+			}
+			try {
+				unpack({ version: 1, items: [item] });
+				if (item.id !== id) throw new Error("Mismatched method ID.");
+			} catch {
+				skipped++;
+				continue;
+			}
+			items.delete(id);
+			items.set(id, item);
+			if (items.size > LIMIT) items.delete(items.keys().next().value);
+		}
+		this.#local = structuredClone([...items.values()].reverse());
+		return skipped;
+	}
+
 	async list() {
 		return this.persistent ? unpack(await readJson(this.#file)) : structuredClone(this.#local);
 	}

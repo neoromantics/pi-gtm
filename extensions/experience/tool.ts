@@ -151,5 +151,5 @@ async function handleExperience(
 			: undefined;
 	append({ kind: "record", ...(item && { id: item.id }), ...details, tools, sources });
 	if (!item) return "Checkpoint recorded on this branch.";
-	return `${library.persistent ? "Saved in this workspace and scope" : "Saved in memory only"} — ${summary(item)}`;
+	return `Saved in ${library.location} — ${summary(item)}`;
 }

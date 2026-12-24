@@ -1,8 +1,8 @@
-import { constants, readFileSync } from "node:fs";
+import { constants } from "node:fs";
 import { access } from "node:fs/promises";
 import { homedir } from "node:os";
 import { delimiter, isAbsolute, join, relative } from "node:path";
-import { type ExtensionAPI, stripFrontmatter } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 import { Type } from "typebox";
 import { packageSkill } from "../shared/skills.ts";
 
@@ -11,11 +11,10 @@ const connectTool = "cua_driver_connect";
 
 export default function cuaDriverExtension(pi: ExtensionAPI) {
 	// Respect --no-mcp and leave third-party MCP managers in control of their own servers.
-	pi.on("session_start", (event, ctx) => {
+	pi.on("session_start", () => {
 		const mcp = pi.getCommands().find((command) => command.name === "mcp" && command.source === "extension");
 		if (mcp?.sourceInfo.source !== "builtin") return;
-		const skillDir = packageSkill(pi, server);
-		if (!skillDir) return;
+		if (!packageSkill(pi, server)) return;
 
 		pi.registerTool({
 			name: connectTool,
@@ -38,31 +37,19 @@ export default function cuaDriverExtension(pi: ExtensionAPI) {
 				};
 			},
 		});
+	});
 
-		if (ctx.mode !== "tui" || event.reason !== "startup") return;
-
-		// Use the first interactive request. An extension-generated turn such as /experience save
-		// must be able to run without setup tools intervening or consuming the startup guide.
-		let interactive = false;
-		const stopInput = pi.on("input", (input) => {
-			interactive = input.source === "interactive";
-		});
-		const stopStartup = pi.on("before_agent_start", (run) => {
-			if (!interactive || run.messageType !== "user") return;
-			stopInput();
-			stopStartup();
-			const tools = pi.getActiveTools();
-			if (!tools.includes(connectTool) || !tools.some((name) => name === "read" || name === "bash")) return;
-			if (!packageSkill(pi, server)) return;
-			const guide = stripFrontmatter(readFileSync(join(skillDir, "SKILL.md"), "utf8")).trim();
-			run.systemPromptOptions.sections.cua_driver_startup = [
-				"Interactive startup. Follow this guide, then continue with the user's opening request.",
-				`If a session connection is needed, pass the verified absolute driver path as executable to ${connectTool}.`,
-				"Use the session MCP connection for Cua Driver operations. If unavailable, explain the blocker. Shell driver calls cannot provide the same approval checks here.",
-				`Resolve references relative to ${skillDir}.`,
-				guide,
-			].join("\n\n");
-		});
+	// Startup supplies context only. Keep the full guide out of unrelated requests.
+	pi.on("before_agent_start", (run, ctx) => {
+		if (ctx.mode !== "tui" || !pi.getActiveTools().includes(connectTool)) return;
+		const skillDir = packageSkill(pi, server);
+		if (!skillDir) return;
+		run.systemPromptOptions.sections.cua_driver_startup = [
+			"At startup use only the available tool list for desktop context. Skip setup, probes and status chatter.",
+			`For requested Cua Driver setup or an authorized desktop task, read ${join(skillDir, "SKILL.md")}.`,
+			"Obtain permission before installing software, changing OS permissions or saving configuration.",
+			`Reuse authorized MCP tools or use ${connectTool} for this session only. If blocked, explain the blocker. Do not send desktop input via shell commands.`,
+		].join(" ");
 	});
 }
 
