@@ -1,6 +1,6 @@
 # pi-gtm
 
-Take a Meta Ads audit, experiment or creative brief from one agent to another. The host runs the model and tools. Three [Agent Skills](https://agentskills.io/specification) supply the workflow. A small local command keeps the last checkpoint and reusable methods. Pi users also get native UI and tool controls.
+Take a Meta Ads audit, experiment or creative brief from one agent to another. The host runs the model and tools. Three [Agent Skills](https://agentskills.io/specification) supply the workflow. A small local command keeps the last checkpoint and reusable methods.
 
 ## Start in any agent with file access
 
@@ -58,49 +58,10 @@ Scopes separate lookups. An agent with filesystem access may still read other fi
 
 The local command handles state only. It rejects stale and unchanged checkpoints and requires evidence to clear a pending change. It cannot validate an agent's observations or police external actions. Approvals and loop limits for direct API, shell or desktop calls depend on the host. The skills guide confirmations and recovery. They cannot supply missing credentials, integrations or approval hooks.
 
-## Native Pi integration
+## Choosing a branch
 
-Stock Pi 1.10.0 loads the same skills and four extensions via the [Pi package manifest](package.json). Pi supplies the host libraries. No build or separate npm install is needed. See [Pi package discovery](https://docs.pi.dev/latest/packages).
+Use `main` for the portable skills, CLI and reversible installer. Use `codex/pi` for the same toolkit with the native Pi menu, Cua Driver connection, Loop Guard, approval prompts and Experience extension.
 
-From the workspace where you want to work, load the package for one invocation. Substitute the absolute path to this directory.
+If an existing Pi installation points at this checkout, keep that checkout on `codex/pi` or point Pi at a separate worktree of that branch. Switching its directory to `main` removes the native extensions on reload. The package name, memory locations and installer receipts stay the same. Remove a managed installation from its original path before relocating it.
 
-```sh
-pi -e /absolute/path/to/pi-gtm
-```
-
-To keep it enabled in that project, run the following from the project directory and accept Pi's project trust prompt if appropriate.
-
-```sh
-pi install /absolute/path/to/pi-gtm --local
-pi
-```
-
-Pi loads the local directory in place. After edits, use `/reload` or restart Pi. Use `pi remove /absolute/path/to/pi-gtm --local` to detach it. Omit `--local` on both commands for a personal installation across projects. Use only one copy of these extensions per session.
-
-## What to expect
-
-- **Meta Ads** shows a persistent menu in a fresh interactive session. Pick a number or describe a goal. The [skill](skills/meta-ads/SKILL.md) directs the model to the relevant guides as questions arise. The extension adds available connection details when the model reads the access guide. Bring an authorized integration, a signed-in Ads Manager session or reports. This package includes no Meta credentials or API client.
-- **Cua Driver** gives the model the [setup guide](skills/cua-driver/SKILL.md) on the first interactive request. Opening the TUI alone makes no setup model call. The model can install the driver, check permissions and request a session-only MCP connection. You grant any required OS permissions. The helper requires Pi's built-in MCP manager. Use `--no-mcp` to skip this automatic setup and disable Pi's MCP manager.
-- **Loop Guard** catches repeated calls and limits tool calls per request and per script. When interrupted, you can steer the model, allow it to continue or stop it.
-- **Experience** lets you save a successful procedure with `/experience save`, recall one with `/experience load` and inspect the library with `/experience`. Set `GTM_CLIENT` when starting a trusted, persistent Pi session to share procedures with the CLI. Without it, existing private Pi libraries and `--experience-scope` still work. Use the GTM skill for explicit task handoffs. [Experience](docs/experience.md) explains the distinction.
-
-The [Meta approval guard](extensions/meta-ads/approval.ts) prompts for recognized sensitive operations and blocks calls requiring confirmation when no UI is available. It also prompts for recognized direct Cua Driver shell calls that could send input because those calls lack the MCP target context. It cannot recognize every possible action in arbitrary code or desktop input. Review the account, change and spend before approving.
-
-With an installed package, `--no-skills` suppresses the menu and setup guide. The Meta approval guard remains active while its extension is loaded. Pi treats skills supplied explicitly via `-e` as requested even with `--no-skills`.
-
-## Customize
-
-Edit [skills](skills/) for marketing decisions and setup instructions. Edit [extensions](extensions/) for tool controls, UI, context and persistence using [Pi's extension API](https://docs.pi.dev/latest/extensions).
-
-Loop Guard reads these optional defaults from `~/.pi/agent/settings.json` or a trusted project's `.pi/settings.json`. Merge the key into your existing settings. The extension validates it at session start.
-
-```json
-{
-  "loopGuard": {
-    "enabled": true,
-    "repeatLimit": 3,
-    "callsPerPrompt": 30,
-    "callsPerScript": 20
-  }
-}
-```
+Develop shared behavior on `main` and merge it into `codex/pi`. Keep host-specific changes on the Pi branch.

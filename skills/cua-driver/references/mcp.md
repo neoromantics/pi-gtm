@@ -5,7 +5,7 @@ Look for an existing tool connection to the intended desktop first. Preserve its
 ## Session MCP
 
 1. Use the session's tool discovery to find Cua Driver operations and inspect their schemas. Allow a pending server to finish connecting. Avoid dumping unrelated configuration or secrets.
-2. If setup is authorized and no server exists, use a session-only connector when available. For `cua_driver_connect`, pass the verified absolute driver path as `executable`. A saved server may take precedence. For a generic stdio connector use the verified path as the command and `["mcp"]` as the arguments. Let the connector manage the process.
+2. If setup is authorized and no server exists, use a session-only connector when available. Check its schema for the parameter that accepts the verified absolute driver path. For a generic stdio connector use that path as the command and `["mcp"]` as the arguments. Let the connector manage the process. A saved server may take precedence.
 3. Discover the actual tools again. Verify a response through the client with `get_guide` for the overview or a non-prompting `check_permissions` when supported. Check for tool errors before reading the payload. Registration or a listing alone leaves tool execution unverified.
 
 ## Shell access
