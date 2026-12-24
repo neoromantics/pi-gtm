@@ -2,6 +2,8 @@
 
 Take a Meta Ads audit, experiment or creative brief from one agent to another. The host runs the model and tools. Three [Agent Skills](https://agentskills.io/specification) supply the workflow. A small local command keeps the last checkpoint and reusable methods.
 
+**Using stock Pi?** Follow the [native Pi package guide](https://github.com/neoromantics/pi-gtm/blob/pi/docs/pi.md) on the `pi` branch. The package includes the skills. Skip the portable installer below to avoid registering them twice.
+
 ## Start in any agent with file access
 
 Give the agent access to this checkout and send this request with its actual path.
@@ -14,10 +16,9 @@ Give the agent access to this checkout and send this request with its actual pat
 
 > Read /absolute/path/to/pi-gtm/UNINSTALL.md and remove this project's GTM harness. Preview the changes, preserve client work and unrelated settings, then report anything still active.
 
-[Removal](UNINSTALL.md) uses the same destination as installation. For a personal installation, specify personal scope in both prompts. The command below uses a trusted checkout and the host's absolute skill directory. Replace the variables first.
+[Removal](UNINSTALL.md) uses the same destination as installation. For a personal installation, specify personal scope in both prompts. To inspect a directory installation and preview removal, set `HARNESS` to the trusted checkout and `SKILLS` to the original absolute skill directory.
 
 ```sh
-node "$HARNESS/scripts/harness.mjs" install --skills-dir "$SKILLS"
 node "$HARNESS/scripts/harness.mjs" status --skills-dir "$SKILLS"
 node "$HARNESS/scripts/harness.mjs" uninstall --skills-dir "$SKILLS" --dry-run
 ```
