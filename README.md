@@ -1,69 +1,25 @@
-# pi-gtm
+# GTM for Pi
 
-**Native Pi branch.** Start with the [Pi installation and removal guide](docs/pi.md). Use `pi -e /absolute/path/to/pi-gtm` for one session with all four extensions. Install the package only once. The portable instructions below register skills alone.
+This branch is a native [Pi package](https://docs.pi.dev/latest/packages). It bundles four extensions and three skills for Meta Ads work. Use it with stock Pi, your existing model and Node.js 22.19 or later. Pi supplies the host libraries.
 
-Take a Meta Ads audit, experiment or creative brief from one agent to another. The host runs the model and tools. Three [Agent Skills](https://agentskills.io/specification) supply the workflow. A small local command keeps the last checkpoint and reusable methods.
+## Install with SSH
 
-## Start in any agent with file access
-
-Give the agent access to this checkout and send this request with its actual path.
-
-> Read /absolute/path/to/pi-gtm/BOOTSTRAP.md and integrate the GTM skills into this project. Keep my existing settings and tell me which capabilities are available.
-
-[The bootstrap guide](BOOTSTRAP.md) lets the agent select the host's supported discovery location. One [installer](scripts/harness.mjs) manages skill links, verified copies or a marked Markdown pointer. To skip installation, ask the agent to read [the GTM skill](skills/gtm/SKILL.md) directly. It can follow the [Meta Ads](skills/meta-ads/SKILL.md) and [Cua Driver](skills/cua-driver/SKILL.md) guides in the same checkout.
-
-## Uninstall or switch agents
-
-> Read /absolute/path/to/pi-gtm/UNINSTALL.md and remove this project's GTM harness. Preview the changes, preserve client work and unrelated settings, then report anything still active.
-
-[Removal](UNINSTALL.md) uses the same destination as installation. For a personal installation, specify personal scope in both prompts. The command below uses a trusted checkout and the host's absolute skill directory. Replace the variables first.
+With Git and SSH access to this repository, run the following for a personal installation.
 
 ```sh
-node "$HARNESS/scripts/harness.mjs" install --skills-dir "$SKILLS"
-node "$HARNESS/scripts/harness.mjs" status --skills-dir "$SKILLS"
-node "$HARNESS/scripts/harness.mjs" uninstall --skills-dir "$SKILLS" --dry-run
+pi install git:git@github.com:neoromantics/pi-gtm.git@pi
+pi
 ```
 
-To apply removal, omit `--dry-run` from the final command. Restart the host or start a fresh conversation. Earlier manual links need `--include-manual-links` for both preview and removal. Native and third-party package installs use their own uninstallers. Keep the checkout and the local `.pi-gtm-install.json` receipt until removal. Avoid committing local installation artifacts.
+Keep the final `@pi` to select the native branch. No fork, separate build, manual npm install or portable skill installer is needed. If you have an earlier skill-only installation, see [avoiding duplicates](docs/pi.md#avoid-duplicate-skills) first.
 
-## Continue in another agent
+[Try once, install per project, use HTTPS or a checkout, or remove the package](docs/pi.md)
 
-Use the same local state directory, working directory and non-sensitive client alias in both agents. Set `GTM_CLIENT` for the session or give the alias to the agent for each command. Use separate conversations for different clients. Give independent tasks different `--task` aliases. The default is `main`.
+## What you get
 
-Ask the first agent to checkpoint the audit with its evidence and open questions. Ask the second to resume the same task. The second agent can inspect the checkpoint even without the original transcript. It must verify current conditions, resolve any uncertain write and obtain fresh authorization. Only explicitly recorded work travels.
+- **Meta Ads** shows five starting points in a fresh interactive session. Choose one or describe the decision you need to make. Bring reports or an authorized account connection.
+- **Cua Driver** gives the model setup instructions on the first interactive request. You control OS grants. Launch with `pi --no-mcp` to disable Pi's MCP manager and skip automatic driver setup.
+- **Loop Guard** lets you steer or stop repeated tool calls.
+- **Experience** offers `/experience save` and `/experience load`. Use `/experience` to inspect the current library. [Private and shared experience](docs/experience.md) explains how to opt in to sharing.
 
-The bundled command runs with Node.js 22.19+ and no dependencies. Use it from the client workspace. If installed as a package that exposes executables, `gtm` is the shortcut for the same script.
-
-```sh
-node /absolute/path/to/pi-gtm/skills/gtm/scripts/gtm.mjs open
-node /absolute/path/to/pi-gtm/skills/gtm/scripts/gtm.mjs --help
-```
-
-| Command | Purpose |
-| --- | --- |
-| `gtm open` | Show the five starting points without reading client state. |
-| `gtm context [query]` | Get concise progress and up to three relevant procedures. |
-| `gtm resume` | Read the current checkpoint, sources, pending action and questions. |
-| `gtm checkpoint` | Replace the checkpoint with a revision-checked JSON snapshot from stdin. |
-| `gtm experience search [words]` and `gtm experience load <id>` | Find and inspect a reusable method. |
-| `gtm experience save` and `gtm experience report` | Save a procedure or report an application against checkpoint evidence. |
-
-Read [the handoff contract](skills/gtm/references/handoffs.md) for input fields, limits and conflict handling. If shell access is unavailable the skills can still guide the work and leave a handoff in chat.
-
-### What is shared
-
-By default, the CLI writes private local JSON under `~/.local/state/pi-gtm/scopes/`. Set `GTM_HOME` to an absolute private directory to change this. The real workspace path and client alias select one hashed directory. Each task has one current snapshot. A separate library holds up to 100 general procedures. No chat mining, network sync or storage of approval grants is provided.
-
-Scopes separate lookups. An agent with filesystem access may still read other files. Keep sensitive information out and use separate OS permissions for stronger isolation. State is plaintext. [Optional data erasure](UNINSTALL.md#optional-permanent-data-erasure) uses a separate preview and confirmation for a specific workspace and client. A crashed writer may leave an empty `.lock` directory. Verify the writer has stopped before removing that lock.
-
-### What the host controls
-
-The local command handles state only. It rejects stale and unchanged checkpoints and requires evidence to clear a pending change. It cannot validate an agent's observations or police external actions. Approvals and loop limits for direct API, shell or desktop calls depend on the host. The skills guide confirmations and recovery. They cannot supply missing credentials, integrations or approval hooks.
-
-## Choosing a branch
-
-Use `main` for the portable skills, CLI and reversible installer. Use `pi` for the same toolkit with the native Pi menu, Cua Driver connection, Loop Guard, approval prompts and Experience extension.
-
-If an existing Pi installation points at this checkout, keep that checkout on `pi` or point Pi at a separate worktree of that branch. Switching its directory to `main` removes the native extensions on reload. The package name, memory locations and installer receipts stay the same. Remove a managed installation from its original path before relocating it.
-
-Develop shared behavior on `main` and merge it into `pi`. Keep host-specific changes on the Pi branch.
+The [native guide](docs/pi.md) covers approval limits and settings. For other agents, use the [portable branch](https://github.com/neoromantics/pi-gtm/tree/main). Both branches share the [skills](skills/) and [handoff format](skills/gtm/references/handoffs.md).

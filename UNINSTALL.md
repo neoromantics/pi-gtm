@@ -1,6 +1,6 @@
 # Offload the GTM harness
 
-For a native Pi package registration, follow [Remove the native package](docs/pi.md#remove-the-native-package). The commands below apply only to an independent skill or Markdown installation.
+For a native Pi package registration, follow [Remove the native package](docs/pi.md#remove-the-native-package). The skill and Markdown removal steps below apply only to separate portable installations. Optional data erasure also affects Pi sessions that share that client library.
 
 Use the same checkout, destination and scope as installation. Default to the current project when the scope is clear. If both personal and project installs exist and the request is ambiguous, ask which to remove. A shared skills directory can affect several agents. For a preview request, stop before any removal.
 
