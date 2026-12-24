@@ -1,5 +1,7 @@
 # Offload the GTM harness
 
+For a native Pi installation, follow [Remove the native package](https://github.com/neoromantics/pi-gtm/blob/pi/docs/pi.md#remove-the-native-package). Use the registration steps below only for a separate portable installation.
+
 Use the same checkout, destination and scope as installation. Default to the current project when the scope is clear. If both personal and project installs exist and the request is ambiguous, ask which to remove. A shared skills directory can affect several agents. For a preview request, stop before any removal.
 
 **Detach first. Preserve user work.** Offloading removes the registration, preserving client checkpoints, reusable methods, account data and the source checkout. Do not uninstall shared software, revoke OS permissions, edit MCP connections, clear other tools or erase conversations.

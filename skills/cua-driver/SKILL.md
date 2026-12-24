@@ -5,7 +5,9 @@ description: Set up, check or troubleshoot Cua Driver for local computer use. Us
 
 # Cua Driver
 
-Begin setup immediately when instructed at interactive startup, when the user requests setup or when an authorized task needs this driver. Discovering this skill alone does not request setup. Reuse an existing connection to the intended desktop. If needed, locate or install the driver there, check permissions and connect for this session. Verify a non-desktop response. Keep the result to one line when ready. If blocked, name the remaining step and continue any task that can proceed without desktop access.
+At startup, rely on the available tool list. Begin setup only when the user requests it or an authorized task needs this driver. Reuse an existing connection to the intended desktop. If needed, locate the driver, check permissions and connect for this session. Verify a non-desktop response. Keep the result to one line when ready. If blocked, name the remaining step and continue any task that can proceed without desktop access.
+
+Get explicit authorization before installing software, changing permissions or saving configuration. Explain that these changes outlive the harness. Leave grants to the user. Use a session connection by default.
 
 Respect a request to skip or limit setup. Answer how-to questions directly. For a status-only request, inspect existing evidence without installing, prompting for permissions, starting a server or changing settings. Pause only for a real blocker or a human approval.
 

@@ -1,5 +1,7 @@
 # Install the GTM harness
 
+For stock Pi, use the [native Pi package](https://github.com/neoromantics/pi-gtm/tree/pi#install) and stop here unless the user explicitly requests a skills-only installation. The native package already supplies these skills.
+
 Follow this guide when the user asks for installation. For a review, stop after the preview. Use [UNINSTALL.md](UNINSTALL.md) for removal. Installation gives no permission to inspect client data, access accounts, install desktop software or grant permissions.
 
 ## Choose one target

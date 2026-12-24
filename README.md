@@ -2,15 +2,29 @@
 
 Take a Meta Ads audit, experiment or creative brief from one agent to another. The host runs the model and tools. Three [Agent Skills](https://agentskills.io/specification) supply the workflow. A small local command keeps the last checkpoint and reusable methods.
 
-**Using stock Pi?** Follow the [native Pi package guide](https://github.com/neoromantics/pi-gtm/blob/pi/docs/pi.md) on the `pi` branch. The package includes the skills. Skip the portable installer below to avoid registering them twice.
+**Using stock Pi?** The [native package](https://github.com/neoromantics/pi-gtm/tree/pi#install) includes all three skills. Use `pi install git:github.com/neoromantics/pi-gtm@pi` to install and `pi remove git:github.com/neoromantics/pi-gtm@pi` to uninstall. Skip the portable installer below to avoid registering the skills twice.
 
-## Start in any agent with file access
+## Start with the portable harness
 
-Give the agent access to this checkout and send this request with its actual path.
+On a new computer, get the portable branch. The installer and local command use Node.js 22.19+ with no dependencies.
+
+```sh
+git clone --branch main https://github.com/neoromantics/pi-gtm.git
+```
+
+Give your agent access to the checkout. Replace `/absolute/path/to/pi-gtm` in the prompts below with its actual path.
+
+### Try it in one conversation
+
+> Read /absolute/path/to/pi-gtm/skills/gtm/SKILL.md and offer the GTM menu. Keep the work in this conversation. Skip installation, desktop setup and reading or writing shared client data.
+
+Start a new conversation to leave the guides behind. Your host controls conversation history.
+
+### Install for a project
 
 > Read /absolute/path/to/pi-gtm/BOOTSTRAP.md and integrate the GTM skills into this project. Keep my existing settings and tell me which capabilities are available.
 
-[The bootstrap guide](BOOTSTRAP.md) lets the agent select the host's supported discovery location. One [installer](scripts/harness.mjs) manages skill links, verified copies or a marked Markdown pointer. To skip installation, ask the agent to read [the GTM skill](skills/gtm/SKILL.md) directly. It can follow the [Meta Ads](skills/meta-ads/SKILL.md) and [Cua Driver](skills/cua-driver/SKILL.md) guides in the same checkout.
+[The bootstrap guide](BOOTSTRAP.md) lets the agent select the host's supported discovery location. One [installer](scripts/harness.mjs) manages skill links, verified copies or a marked Markdown pointer. Installation registers the [GTM](skills/gtm/SKILL.md), [Meta Ads](skills/meta-ads/SKILL.md) and [Cua Driver](skills/cua-driver/SKILL.md) guides. Desktop software, permission changes and saved connections require separate authorization.
 
 ## Uninstall or switch agents
 
@@ -31,7 +45,7 @@ Use the same local state directory, working directory and non-sensitive client a
 
 Ask the first agent to checkpoint the audit with its evidence and open questions. Ask the second to resume the same task. The second agent can inspect the checkpoint even without the original transcript. It must verify current conditions, resolve any uncertain write and obtain fresh authorization. Only explicitly recorded work travels.
 
-The bundled command runs with Node.js 22.19+ and no dependencies. Use it from the client workspace. If installed as a package that exposes executables, `gtm` is the shortcut for the same script.
+Run the bundled command from the client workspace. If installed as a package that exposes executables, `gtm` is the shortcut for the same script.
 
 ```sh
 node /absolute/path/to/pi-gtm/skills/gtm/scripts/gtm.mjs open
@@ -51,7 +65,9 @@ Read [the handoff contract](skills/gtm/references/handoffs.md) for input fields,
 
 ### What is shared
 
-By default, the CLI writes private local JSON under `~/.local/state/pi-gtm/scopes/`. Set `GTM_HOME` to an absolute private directory to change this. The real workspace path and client alias select one hashed directory. Each task has one current snapshot. A separate library holds up to 100 general procedures. No chat mining, network sync or storage of approval grants is provided.
+Installing the guides and opening the menu create no client records. The CLI stores checkpoints, procedures and reported results locally under `~/.local/state/pi-gtm/scopes/` when you save them. It never scans chats, syncs over the network or transfers approvals. Uninstalling the guides preserves saved work.
+
+Set `GTM_HOME` to an absolute private directory to change the storage location. The real workspace path and client alias select one hashed directory. Each task has one current snapshot. A separate library holds up to 100 general procedures.
 
 Scopes separate lookups. An agent with filesystem access may still read other files. Keep sensitive information out and use separate OS permissions for stronger isolation. State is plaintext. [Optional data erasure](UNINSTALL.md#optional-permanent-data-erasure) uses a separate preview and confirmation for a specific workspace and client. A crashed writer may leave an empty `.lock` directory. Verify the writer has stopped before removing that lock.
 
@@ -63,6 +79,8 @@ The local command handles state only. It rejects stale and unchanged checkpoints
 
 Use `main` for the portable skills, CLI and reversible installer. Use `pi` for the same toolkit with the native Pi menu, Cua Driver connection, Loop Guard, approval prompts and Experience extension.
 
-If an existing Pi installation points at this checkout, keep that checkout on `pi` or point Pi at a separate worktree of that branch. Switching its directory to `main` removes the native extensions on reload. The package name, memory locations and installer receipts stay the same. Remove a managed installation from its original path before relocating it.
+Pi keeps new methods in the current session by default. To [share procedures with the portable CLI](https://github.com/neoromantics/pi-gtm/blob/pi/docs/experience.md), set `GTM_CLIENT` before opening Pi in the same trusted workspace and use the same state root. Session history stays in Pi.
+
+If an existing Pi installation points at a local checkout, keep that checkout on `pi` or point Pi at a separate worktree of that branch. Switching its directory to `main` removes the native extensions on reload. Remove a managed installation from its original path before relocating it.
 
 Develop shared behavior on `main` and merge it into `pi`. Keep host-specific changes on the Pi branch.
