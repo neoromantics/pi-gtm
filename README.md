@@ -1,5 +1,7 @@
 # pi-gtm
 
+**Native Pi branch.** Start with the [Pi installation and removal guide](docs/pi.md). Use `pi -e /absolute/path/to/pi-gtm` for one session with all four extensions. Install the package only once. The portable instructions below register skills alone.
+
 Take a Meta Ads audit, experiment or creative brief from one agent to another. The host runs the model and tools. Three [Agent Skills](https://agentskills.io/specification) supply the workflow. A small local command keeps the last checkpoint and reusable methods.
 
 ## Start in any agent with file access

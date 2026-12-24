@@ -1,9 +1,10 @@
 {
   "name": "pi-gtm",
   "version": "0.1.0",
-  "description": "Portable GTM skills, local handoffs and reusable procedures for agents.",
+  "description": "Portable GTM skills, local handoffs and reusable procedures, with optional native Pi extensions.",
   "type": "module",
   "keywords": [
+    "pi-package",
     "agent-skills",
     "meta-ads"
   ],
@@ -14,9 +15,44 @@
   "engines": {
     "node": ">=22.19.0"
   },
+  "peerDependencies": {
+    "@earendil-works/pi-ai": "*",
+    "@earendil-works/pi-coding-agent": "*",
+    "@earendil-works/pi-tui": "*",
+    "typebox": "*"
+  },
+  "peerDependenciesMeta": {
+    "@earendil-works/pi-ai": {
+      "optional": true
+    },
+    "@earendil-works/pi-coding-agent": {
+      "optional": true
+    },
+    "@earendil-works/pi-tui": {
+      "optional": true
+    },
+    "typebox": {
+      "optional": true
+    }
+  },
+  "pi": {
+    "extensions": [
+      "./extensions/cua-driver/index.ts",
+      "./extensions/meta-ads/index.ts",
+      "./extensions/loop-guard/index.ts",
+      "./extensions/experience/index.ts"
+    ],
+    "skills": [
+      "./skills/gtm",
+      "./skills/cua-driver",
+      "./skills/meta-ads"
+    ]
+  },
   "files": [
+    "extensions",
     "scripts",
     "skills",
+    "docs",
     "BOOTSTRAP.md",
     "UNINSTALL.md"
   ]
